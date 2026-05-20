@@ -28,6 +28,7 @@ public class ImageToolsApp {
     private JMenuItem saveItem;
     private JMenuItem binaryItem;
     private String currentFileName;
+    private String lastDirectory;
 
     private static final Color BG_DARK = new Color(43, 43, 43);
     private static final Color BG_MID = new Color(60, 63, 65);
@@ -191,6 +192,7 @@ public class ImageToolsApp {
             var dateStr = now.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm"));
             var suggestedName = (currentFileName != null ? currentFileName : "imagen") + "_editada_" + dateStr + ".png";
             var dialog = new FileDialog(frame, "Guardar imagen", FileDialog.SAVE);
+            if (lastDirectory != null) dialog.setDirectory(lastDirectory);
             dialog.setFile(suggestedName);
             dialog.setVisible(true);
             if (dialog.getFile() != null) {
@@ -213,9 +215,11 @@ public class ImageToolsApp {
         item.addActionListener(e -> {
             var dialog = new FileDialog(frame, "Abrir imagen", FileDialog.LOAD);
             dialog.setFile("*.jpg;*.jpeg;*.png;*.gif;*.bmp");
+            if (lastDirectory != null) dialog.setDirectory(lastDirectory);
             dialog.setVisible(true);
             if (dialog.getFile() != null) {
                 try {
+                    lastDirectory = dialog.getDirectory();
                     var file = new java.io.File(dialog.getDirectory(), dialog.getFile());
                     originalImage = ImageIO.read(file);
                     bufferImage = ImageIO.read(file);
